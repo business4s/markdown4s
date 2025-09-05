@@ -1,8 +1,3 @@
-import scala.sys.process._
-import microsites._
-import xerial.sbt.Sonatype._
-import ReleaseTransformations._
-
 val compilerOptions = Seq(
   "-deprecation",
   "-encoding",
@@ -14,96 +9,59 @@ val compilerOptions = Seq(
   "-unchecked",
   "-Xfatal-warnings"
 )
-
-val username = "plmuninn"
-val repo     = "scala-md-tag"
-
-ThisBuild / scalaVersion  := "3.1.3"
-ThisBuild / name          := repo
-ThisBuild / organization  := "pl.muninn"
 ThisBuild / scalacOptions := compilerOptions
 
-resolvers ++= Seq(
-  Resolver.sonatypeRepo("releases"),
-  Resolver.sonatypeRepo("snapshots")
-)
-
-val munitVersion = "0.7.29"
 val tests = Seq(
-  "org.scalameta" %% "munit" % munitVersion % Test
+  "org.scalameta" %% "munit" % "0.7.29" % Test
 )
 
 lazy val generateDocumentation = taskKey[Unit]("Generate documentation")
 
-lazy val root =
-  (project in file("."))
-    .enablePlugins(MicrositesPlugin)
-    .settings(publishSettings: _*)
-    .settings(documentationSettings: _*)
-    .settings(
-      name := repo,
-      libraryDependencies ++= tests
-    )
-    .settings(
-      generateDocumentation := {
-        Seq("sh", ((ThisBuild / baseDirectory).value / "scripts" / "generate-docs.sh").toPath.toString) !
-      }
-    )
+lazy val root = project
+  .in(file("."))
+  .settings(commonSettings)
+  .settings(
+    name := "markdown4s",
+    libraryDependencies ++= tests
+  )
 
-lazy val documentationSettings = Seq(
-  mdocVariables := Map(
-    "VERSION" -> version.value
-  ),
-  micrositeName           := repo,
-  micrositeDescription    := "Simple library to generate Markdown",
-  micrositeUrl            := s"https://$username.github.io",
-  micrositeBaseUrl        := s"/$repo",
-  micrositeHomepage       := s"https://$username.github.io/$repo/",
-  micrositeAuthor         := "Maciej Romański Muninn Software",
-  micrositeGithubOwner    := username,
-  micrositeGithubRepo     := repo,
-  micrositeHighlightTheme := "atom-one-light",
-  micrositePushSiteWith   := GHPagesPlugin
-)
-
-lazy val publishSettings = Seq(
-  publishTo              := sonatypePublishToBundle.value,
-  sonatypeProjectHosting := Some(GitHubHosting(username, repo, "maciej.romanski@o2.pl")),
-  homepage               := Some(url(s"https://github.com/$username/$repo")),
-  licenses += "MIT"      -> url(s"https://github.com/$username/$repo/blob/master/LICENSE"),
+lazy val commonSettings = Seq(
+  organization := "org.business4s",
+  scalaVersion := "3.1.3",
+//  Test / tpolecatExcludeOptions += ScalacOptions.warnNonUnitStatement,
+//  libraryDependencies ++= Seq(
+//    "org.scalatest" %% "scalatest" % "3.2.19" % "test",
+//  ),
+//  scalacOptions ++= Seq("-no-indent"),
+  homepage := Some(url("https://business4s.github.io/forms4s/")),
+  licenses := List(License.MIT),
   developers := List(
     Developer(
-      id = username,
+      id = "plmuninn",
       name = "Maciej Romanski",
       email = "maciej.romanski@o2.pl",
-      url = new URL(s"http://github.com/$username")
+      url = url(s"http://github.com/plmuninn")
+    ),
+    Developer(
+      id = "Krever",
+      name = "Voytek Pituła",
+      email = "w.pitula@gmail.com",
+      url = url("https://v.pitula.me")
     )
   ),
-  scmInfo                := Some(ScmInfo(url(s"https://github.com/$username/$repo"), s"git@github.com:$username/$repo.git")),
-  apiURL                 := Some(url(s"https://$username.github.io/$repo/latest/api/")),
-  publishTo              := sonatypePublishToBundle.value,
-  publishMavenStyle      := true,
-  Test / publishArtifact := false,
-  //   Following 2 lines need to get around https://github.com/sbt/sbt/issues/4275
-  publishConfiguration      := publishConfiguration.value.withOverwrite(true),
-  publishLocalConfiguration := publishLocalConfiguration.value.withOverwrite(true),
-  updateOptions             := updateOptions.value.withGigahorse(false),
-  releaseCrossBuild         := false, // true if you cross-build the project for multiple Scala versions
-  releaseProcess := Seq[ReleaseStep](
-    checkSnapshotDependencies,
-    inquireVersions,
-    runClean,
-    runTest,
-    setReleaseVersion,
-    commitReleaseVersion,
-    tagRelease,
-    // For non cross-build projects, use releaseStepCommand("publishSigned")
-    releaseStepCommandAndRemaining("publishSigned"),
-    releaseStepCommand("sonatypeBundleRelease"),
-    releaseStepCommand("generateDocumentation"),
-    releaseStepCommand("publishMicrosite"),
-    setNextVersion,
-    commitNextVersion,
-    pushChanges
-  )
+  versionScheme := Some("semver-spec")
 )
+
+lazy val stableVersion = taskKey[String]("stableVersion")
+stableVersion := {
+  if (isVersionStable.value && !isSnapshot.value) version.value
+  else previousStableVersion.value.getOrElse(version.value)
+}
+
+ThisBuild / publishTo := {
+  val centralSnapshots = "https://central.sonatype.com/repository/maven-snapshots/"
+  if (isSnapshot.value) Some("central-snapshots" at centralSnapshots)
+  else localStaging.value
+}
+
+Global / onChangedBuildSource := ReloadOnSourceChanges
