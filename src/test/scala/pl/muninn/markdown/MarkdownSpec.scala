@@ -1,7 +1,7 @@
 package pl.muninn.markdown
 
-import Markdown.{given, *}
-import pl.muninn.markdown.common.basic.block.Table.{ColumnAlignment, col, header, headers, row, setDefaultAlignment}
+import Markdown.{*, given}
+import pl.muninn.markdown.model.extended.node.block.Table.ColumnAlignment
 
 class MarkdownSpec extends munit.FunSuite:
   test("should allow and render every possible component") {

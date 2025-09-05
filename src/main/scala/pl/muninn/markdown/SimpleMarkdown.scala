@@ -1,9 +1,9 @@
 package pl.muninn.markdown
 
-import pl.muninn.markdown.common.Configuration
-import pl.muninn.markdown.simple.{ContextSimpleMarkdown, PartialSimpleMarkdown}
+import pl.muninn.markdown.model.common.{CommonMarkdownContext, Configuration}
+import pl.muninn.markdown.model.simple.{SimpleMarkdownContext, SimpleMarkdownPartials}
 
 // Implementation of https://daringfireball.net/projects/markdown/syntax
-object SimpleMarkdown extends Markdown with ContextSimpleMarkdown:
+object SimpleMarkdown extends CommonMarkdownContext with SimpleMarkdownContext:
   type MarkdownConfig = Configuration
-  val partial: PartialSimpleMarkdown = PartialSimpleMarkdown
+  val partial: SimpleMarkdownPartials = SimpleMarkdownPartials

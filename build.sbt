@@ -1,7 +1,8 @@
-import scala.sys.process._
-import microsites._
-import xerial.sbt.Sonatype._
-import ReleaseTransformations._
+//import microsites.*
+//import sbtrelease.ReleasePlugin.autoImport.ReleaseTransformations.*
+//import xerial.sbt.Sonatype.*
+
+import scala.sys.process.*
 
 val compilerOptions = Seq(
   "-deprecation",
@@ -18,7 +19,7 @@ val compilerOptions = Seq(
 val username = "plmuninn"
 val repo     = "scala-md-tag"
 
-ThisBuild / scalaVersion  := "3.1.3"
+ThisBuild / scalaVersion  := "3.3.6"
 ThisBuild / name          := repo
 ThisBuild / organization  := "pl.muninn"
 ThisBuild / scalacOptions := compilerOptions
@@ -28,7 +29,7 @@ resolvers ++= Seq(
   Resolver.sonatypeRepo("snapshots")
 )
 
-val munitVersion = "0.7.29"
+val munitVersion = "1.0.4"
 val tests = Seq(
   "org.scalameta" %% "munit" % munitVersion % Test
 )
@@ -37,9 +38,9 @@ lazy val generateDocumentation = taskKey[Unit]("Generate documentation")
 
 lazy val root =
   (project in file("."))
-    .enablePlugins(MicrositesPlugin)
-    .settings(publishSettings: _*)
-    .settings(documentationSettings: _*)
+//    .enablePlugins(MicrositesPlugin)
+//    .settings(publishSettings: _*)
+//    .settings(documentationSettings: _*)
     .settings(
       name := repo,
       libraryDependencies ++= tests
@@ -50,60 +51,60 @@ lazy val root =
       }
     )
 
-lazy val documentationSettings = Seq(
-  mdocVariables := Map(
-    "VERSION" -> version.value
-  ),
-  micrositeName           := repo,
-  micrositeDescription    := "Simple library to generate Markdown",
-  micrositeUrl            := s"https://$username.github.io",
-  micrositeBaseUrl        := s"/$repo",
-  micrositeHomepage       := s"https://$username.github.io/$repo/",
-  micrositeAuthor         := "Maciej Romański Muninn Software",
-  micrositeGithubOwner    := username,
-  micrositeGithubRepo     := repo,
-  micrositeHighlightTheme := "atom-one-light",
-  micrositePushSiteWith   := GHPagesPlugin
-)
-
-lazy val publishSettings = Seq(
-  publishTo              := sonatypePublishToBundle.value,
-  sonatypeProjectHosting := Some(GitHubHosting(username, repo, "maciej.romanski@o2.pl")),
-  homepage               := Some(url(s"https://github.com/$username/$repo")),
-  licenses += "MIT"      -> url(s"https://github.com/$username/$repo/blob/master/LICENSE"),
-  developers := List(
-    Developer(
-      id = username,
-      name = "Maciej Romanski",
-      email = "maciej.romanski@o2.pl",
-      url = new URL(s"http://github.com/$username")
-    )
-  ),
-  scmInfo                := Some(ScmInfo(url(s"https://github.com/$username/$repo"), s"git@github.com:$username/$repo.git")),
-  apiURL                 := Some(url(s"https://$username.github.io/$repo/latest/api/")),
-  publishTo              := sonatypePublishToBundle.value,
-  publishMavenStyle      := true,
-  Test / publishArtifact := false,
-  //   Following 2 lines need to get around https://github.com/sbt/sbt/issues/4275
-  publishConfiguration      := publishConfiguration.value.withOverwrite(true),
-  publishLocalConfiguration := publishLocalConfiguration.value.withOverwrite(true),
-  updateOptions             := updateOptions.value.withGigahorse(false),
-  releaseCrossBuild         := false, // true if you cross-build the project for multiple Scala versions
-  releaseProcess := Seq[ReleaseStep](
-    checkSnapshotDependencies,
-    inquireVersions,
-    runClean,
-    runTest,
-    setReleaseVersion,
-    commitReleaseVersion,
-    tagRelease,
-    // For non cross-build projects, use releaseStepCommand("publishSigned")
-    releaseStepCommandAndRemaining("publishSigned"),
-    releaseStepCommand("sonatypeBundleRelease"),
-    releaseStepCommand("generateDocumentation"),
-    releaseStepCommand("publishMicrosite"),
-    setNextVersion,
-    commitNextVersion,
-    pushChanges
-  )
-)
+//lazy val documentationSettings = Seq(
+//  mdocVariables := Map(
+//    "VERSION" -> version.value
+//  ),
+//  micrositeName           := repo,
+//  micrositeDescription    := "Simple library to generate Markdown",
+//  micrositeUrl            := s"https://$username.github.io",
+//  micrositeBaseUrl        := s"/$repo",
+//  micrositeHomepage       := s"https://$username.github.io/$repo/",
+//  micrositeAuthor         := "Maciej Romański Muninn Software",
+//  micrositeGithubOwner    := username,
+//  micrositeGithubRepo     := repo,
+//  micrositeHighlightTheme := "atom-one-light",
+//  micrositePushSiteWith   := GHPagesPlugin
+//)
+//
+//lazy val publishSettings = Seq(
+//  publishTo              := sonatypePublishToBundle.value,
+//  sonatypeProjectHosting := Some(GitHubHosting(username, repo, "maciej.romanski@o2.pl")),
+//  homepage               := Some(url(s"https://github.com/$username/$repo")),
+//  licenses += "MIT"      -> url(s"https://github.com/$username/$repo/blob/master/LICENSE"),
+//  developers := List(
+//    Developer(
+//      id = username,
+//      name = "Maciej Romanski",
+//      email = "maciej.romanski@o2.pl",
+//      url = new URL(s"http://github.com/$username")
+//    )
+//  ),
+//  scmInfo                := Some(ScmInfo(url(s"https://github.com/$username/$repo"), s"git@github.com:$username/$repo.git")),
+//  apiURL                 := Some(url(s"https://$username.github.io/$repo/latest/api/")),
+//  publishTo              := sonatypePublishToBundle.value,
+//  publishMavenStyle      := true,
+//  Test / publishArtifact := false,
+//  //   Following 2 lines need to get around https://github.com/sbt/sbt/issues/4275
+//  publishConfiguration      := publishConfiguration.value.withOverwrite(true),
+//  publishLocalConfiguration := publishLocalConfiguration.value.withOverwrite(true),
+//  updateOptions             := updateOptions.value.withGigahorse(false),
+//  releaseCrossBuild         := false, // true if you cross-build the project for multiple Scala versions
+//  releaseProcess := Seq[ReleaseStep](
+//    checkSnapshotDependencies,
+//    inquireVersions,
+//    runClean,
+//    runTest,
+//    setReleaseVersion,
+//    commitReleaseVersion,
+//    tagRelease,
+//    // For non cross-build projects, use releaseStepCommand("publishSigned")
+//    releaseStepCommandAndRemaining("publishSigned"),
+//    releaseStepCommand("sonatypeBundleRelease"),
+//    releaseStepCommand("generateDocumentation"),
+//    releaseStepCommand("publishMicrosite"),
+//    setNextVersion,
+//    commitNextVersion,
+//    pushChanges
+//  )
+//)

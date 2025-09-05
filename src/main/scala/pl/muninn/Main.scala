@@ -1,6 +1,7 @@
 package pl.muninn
 
 import pl.muninn.markdown.Markdown.{*, given}
+import pl.muninn.markdown.model.extended.node.block.Table.ColumnAlignment
 
 @main
 def Main(args: String*): Unit =
@@ -19,7 +20,7 @@ def Main(args: String*): Unit =
 //        check
 //        m"test"
 //      }
-//      task("test")
+//      task("test").check
 //    }
 //  }
 //
@@ -56,10 +57,10 @@ def Main(args: String*): Unit =
 //    }
 //  }
 
-//  print(generateGraphUnsafe(otherMd))
+//  println(generateGraphUnsafe(otherMd))
 //  print(generateGraphUnsafe(m))
 
-//  print(generateUnsafe(m))
+//  println(generateUnsafe(m))
 //  print(generateUnsafe(otherMd))
 
 //  val listMd = md {
@@ -76,7 +77,7 @@ def Main(args: String*): Unit =
 //    }
 //  }
 
-//  print(generateGraphUnsafe(listMd))
+//  println(generateGraphUnsafe(listMd))
 //  print(generateUnsafe(listMd))
 
 //  val tableMd = md {
@@ -100,17 +101,17 @@ def Main(args: String*): Unit =
 //    }
 //  }
 
-//  print(generateGraphUnsafe(tableMd))
+//  println(generateGraphUnsafe(tableMd))
 //  print(generateUnsafe(tableMd))
 
-  val markdownPartial = md {
-    h1("Validators")
-    p {
-      m"Libraray is build using " + a("cats", "https://typelevel.org/cats/") + m" in version " + b(m"@CATS_VERSION@")
-    }
-  }
-
-  print(generateGraphUnsafe(markdownPartial))
-  print(generateUnsafe(markdownPartial))
+//  val markdownPartial = md {
+//    h1("Validators")
+//    p {
+//      m"Libraray is build using " + a("cats", "https://typelevel.org/cats/") + m" in version " + b(m"@CATS_VERSION@")
+//    }
+//  }
+//
+//  println(generateGraphUnsafe(markdownPartial))
+//  print(generateUnsafe(markdownPartial))
 
 end Main
